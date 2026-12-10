@@ -1,0 +1,25 @@
+CORTADOR DE LOUVORES - VERSÃO ANDROID
+
+PUBLICAR NO GITHUB (uma vez, de preferência pelo computador)
+1. Crie um repositório público, por exemplo: cortador-louvores
+2. "Add file" > "Upload files": arraste TODO o conteúdo desta pasta extraída
+   (incluindo as pastas wasm e models) e clique em "Commit changes"
+3. Settings > Pages > Source: "Deploy from a branch" > branch main, pasta / (root) > Save
+4. Em alguns minutos o endereço aparece nessa mesma tela:
+   https://SEU-USUARIO.github.io/cortador-louvores/
+
+INSTALAR NO ANDROID
+1. Abra o endereço no Google Chrome (na primeira vez baixa cerca de 10 a 30 MB)
+2. Menu (três pontinhos) > "Instalar app" ou "Adicionar à tela inicial"
+
+USAR
+1. "Escolher vídeo do culto" (o vídeo precisa estar salvo no celular)
+2. Confira cada louvor, dê o nome e ajuste início e fim
+3. Escolha o formato e toque em "Cortar e salvar"
+4. "Baixar todos": os arquivos vão para a pasta Download
+   (se o Chrome perguntar, permita baixar vários arquivos)
+
+DICAS
+- Mantenha o app aberto e o celular carregando enquanto analisa ou salva
+- 1080p demora mais e ocupa cerca de 40 MB por minuto
+- O vídeo não é enviado para a internet

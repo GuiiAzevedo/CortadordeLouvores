@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob:; media-src blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'">
+<meta name="theme-color" content="#10141c">
+<title>Cortador de Louvores</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root { color-scheme: dark; --bg:#10141c; --panel:#181e2a; --field:#232b3c; --fg:#e8ecf4; --muted:#95a0b5; --accent:#3d8bfd; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.4 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 14px 14px 40px; }
+  h1 { font-size: 1.35rem; margin: 4px 0 12px; }
+  h2 { font-size: 1.05rem; margin: 20px 0 8px; }
+  button, input, select, .pick { font: inherit; color: var(--fg); background: var(--field); border: 0; border-radius: 10px; min-height: 44px; padding: 8px 12px; }
+  button:disabled, input:disabled, select:disabled { opacity: .45; }
+  .primary, .pick { background: var(--accent); color: #fff; font-weight: 700; width: 100%; }
+  .pick { display: flex; align-items: center; justify-content: center; }
+  .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pick:has(input:disabled) { opacity: .45; }
+  .muted { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+  video { width: 100%; max-height: 40vh; background: #000; border-radius: 10px; position: sticky; top: 0; z-index: 2; }
+  canvas { width: 100%; height: 72px; background: var(--panel); border-radius: 10px; display: block; }
+  progress { width: 100%; height: 10px; accent-color: var(--accent); }
+  details { background: var(--panel); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+  details label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; }
+  details input[type=number] { width: 90px; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  .card { background: var(--panel); border-radius: 12px; padding: 10px; margin: 8px 0; overflow-wrap: anywhere; }
+  .card.open { outline: 2px solid var(--accent); }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row input[type=checkbox], .check input { width: 26px; height: 26px; min-height: 0; flex: none; accent-color: #2fbf71; }
+  .name { flex: 1; min-width: 0; }
+  .times { background: none; width: 100%; text-align: left; color: var(--muted); font-size: .88rem; padding-left: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .edge { display: grid; grid-template-columns: 1fr auto auto auto; gap: 6px; margin-top: 8px; align-items: end; }
+  .edge label { font-size: .8rem; color: var(--muted); }
+  .edge input { width: 100%; font-size: 1rem; }
+  .edge button { padding: 8px 10px; }
+  .danger { color: #ff8f8f; }
+  .check { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
+  select { width: 100%; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cortador de Louvores</h1>
+  <label class="pick">Escolher vídeo do culto<input id="file" type="file" accept="video/*,audio/*" data-lock></label>
+  <p id="fileName" class="muted"></p>
+  <p id="status" role="status">Escolha o vídeo salvo no celular. Nada é enviado para a internet.</p>
+  <div id="progressBox" hidden>
+    <progress id="bar" max="1" value="0"></progress>
+    <div id="progressText" class="muted"></div>
+    <button type="button" id="cancel">Cancelar</button>
+  </div>
+  <video id="player" controls playsinline preload="metadata" hidden></video>
+
+  <section id="review" hidden>
+    <h2>Linha do tempo</h2>
+    <canvas id="timeline"></canvas>
+    <p class="muted">Verde: canto reconhecido · Amarelo: música, confira se é louvor</p>
+    <details>
+      <summary>Ajustes da detecção</summary>
+      <label>Rigor <input id="rigor" type="range" min="0.15" max="0.8" step="0.01" value="0.45" data-lock></label>
+      <label>Duração mínima (s) <input id="minDur" type="number" min="10" value="90" data-lock></label>
+      <label>Juntar pausas até (s) <input id="gap" type="number" min="0" value="8" data-lock></label>
+      <button type="button" id="redo" data-lock>Detectar de novo</button>
+    </details>
+    <h2>Louvores</h2>
+    <ul id="list"></ul>
+    <button type="button" id="add" data-lock>+ Novo trecho onde o vídeo está</button>
+    <h2>Salvar</h2>
+    <select id="mode" data-lock aria-label="Formato">
+      <option value="1080p">Vídeo MP4 em 1080p</option>
+      <option value="original">Vídeo na resolução original (rápido)</option>
+      <option value="mp3">Somente áudio MP3</option>
+    </select>
+    <label class="check"><input id="fade" type="checkbox" checked data-lock> Fade de entrada e saída (1 s)</label>
+    <button type="button" id="save" class="primary">Cortar e salvar</button>
+  </section>
+
+  <section id="resultsBox" hidden>
+    <h2>Arquivos prontos</h2>
+    <button type="button" id="all" class="primary" hidden>Baixar todos</button>
+    <ul id="results"></ul>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

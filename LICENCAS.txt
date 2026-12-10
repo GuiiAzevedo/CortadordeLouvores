@@ -1,0 +1,5 @@
+YAMNet (Google) - Apache 2.0
+MediaPipe Tasks Audio (Google) - Apache 2.0
+Mediabunny (Vanilagy) - MPL 2.0
+Codificador MP3 baseado em LAME - LGPL
+Codificador AAC baseado em FFmpeg - LGPL
